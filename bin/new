@@ -1,0 +1,78 @@
+#!/usr/bin/env ruby
+# Usage: bin/new DAY
+# Creates dayN/ with a solution stub and empty sample and input files, then
+# downloads the puzzle input when input.txt is empty. Run it again on an
+# existing day to retry the download.
+
+require "fileutils"
+require "net/http"
+require "open3"
+
+YEAR = 2026
+USER_AGENT = "github.com/glosie/advent_of_code_#{YEAR} bin/new"
+ROOT = File.expand_path("..", __dir__)
+
+day = Integer(ARGV.fetch(0, ""), 10, exception: false)
+abort "Usage: bin/new DAY (1-25)" unless (1..25).cover?(day)
+
+dir = File.join(ROOT, "day#{day}")
+solution = File.join(dir, "solution.rb")
+input = File.join(dir, "input.txt")
+
+if File.exist?(solution)
+  puts "day#{day}/solution.rb already exists"
+else
+  FileUtils.mkdir_p(dir)
+  FileUtils.touch([File.join(dir, "sample_input.txt"), input])
+
+  File.write(solution, <<~RUBY)
+    module Day#{day}
+      module_function
+
+      def part1(input)
+      end
+
+      def part2(input)
+      end
+
+      def parse_input(input)
+        input.lines(chomp: true)
+      end
+    end
+
+    if __FILE__ == $0
+      require_relative "../solution_runner"
+      SolutionRunner.run(Day#{day}, part1: nil, part2: nil)
+    end
+  RUBY
+
+  puts "Created day#{day}/"
+end
+
+exit if File.exist?(input) && !File.zero?(input)
+
+session = ENV["AOC_SESSION"].to_s.strip
+if session.empty?
+  begin
+    out, _err, status = Open3.capture3("fnox", "get", "AOC_SESSION", chdir: ROOT)
+    session = out.strip if status.success?
+  rescue Errno::ENOENT
+    # fnox is not installed
+  end
+end
+abort "No session cookie: set AOC_SESSION or run `fnox set AOC_SESSION`" if session.empty?
+
+uri = URI("https://adventofcode.com/#{YEAR}/day/#{day}/input")
+response = Net::HTTP.start(uri.host, uri.port, use_ssl: true) do |http|
+  http.get(uri.path, "Cookie" => "session=#{session}", "User-Agent" => USER_AGENT)
+end
+
+case response
+when Net::HTTPSuccess
+  File.write(input, response.body)
+  puts "Downloaded day#{day}/input.txt (#{response.body.lines.count} lines)"
+when Net::HTTPNotFound
+  abort "Day #{day} is not unlocked yet"
+else
+  abort "Download failed (#{response.code}). The session cookie may be expired: run `fnox set AOC_SESSION`"
+end

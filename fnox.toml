@@ -1,0 +1,10 @@
+default_provider = "keychain"
+
+[providers.keychain]
+type = "keychain"
+service = "fnox"
+
+[secrets.AOC_SESSION]
+provider = "keychain"
+value = "AOC_SESSION"
+description = "adventofcode.com session cookie"
