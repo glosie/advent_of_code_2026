@@ -31,9 +31,15 @@ module Day3
           # shift corner positions to the bounding box's leftmost column
           square_starts =
             (row_masks[top] >> side_dy) &
-            (row_masks[top + side_dy] >> bounding_size) &
-            row_masks[top + side_dx] &
             (row_masks[top + bounding_size] >> side_dx)
+
+          next 0 if square_starts.zero?
+
+          square_starts &=
+            (row_masks[top + side_dy] >> bounding_size) &
+            row_masks[top + side_dx]
+
+          next 0 if square_starts.zero?
 
           square_starts.to_s(2).count("1")
         end
