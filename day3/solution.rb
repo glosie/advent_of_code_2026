@@ -1,59 +1,41 @@
-require "set"
-
 module Day3
   module_function
 
   def part1(input)
-    count_squares(input)
+    count_squares(input, include_rotated: false)
   end
 
   def part2(input)
-    trees = Set.new
-    parse_input(input).each_with_index do |row, y|
-      row.each_char.with_index do |cell, x|
-        trees.add([x, y]) if cell == "#"
-      end
-    end
-
-    diagonals = trees.to_a.combination(2).count do |(x1, y1), (x2, y2)|
-      dx = x2 - x1
-      dy = y2 - y1
-      x_sum = x1 + x2
-      y_sum = y1 + y2
-
-      next false unless (x_sum - dy).even? && (y_sum + dx).even?
-
-      trees.include?([(x_sum - dy) / 2, (y_sum + dx) / 2]) &&
-        trees.include?([(x_sum + dy) / 2, (y_sum - dx) / 2])
-    end
-
-    diagonals / 2
+    count_squares(input, include_rotated: true)
   end
 
-  def count_squares(input)
+  def count_squares(input, include_rotated: false)
     grid = parse_input(input)
     height = grid.length
     width = grid.first&.length || 0
 
-    # bit x represents column x
-    rows = grid.map { |row| row.reverse.tr(".#", "01").to_i(2) }
+    row_masks = grid.map { |row| row.reverse.tr(".#", "01").to_i(2) }
 
-    (1...[width, height].min).sum do |span|
-      offsets = [0]
+    (1...[width, height].min).sum do |bounding_size|
+      vertical_offsets = include_rotated ? (0...bounding_size) : [0]
 
-      offsets.sum do |b|
-        # a side moves (a, b); its perpendicular moves (-b, a)
-        a = span - b
+      vertical_offsets.sum do |side_dy|
+        side_dx = bounding_size - side_dy
 
-        (0...height - span).sum do |y|
-          # shift all four corners to the square's leftmost column
-          matches =
-            (rows[y] >> b) &
-            (rows[y + b] >> span) &
-            rows[y + a] &
-            (rows[y + span] >> a)
+        # relative to the bounding box:
+        #   top:    (side_dy, 0)
+        #   right:  (bounding_size, side_dy)
+        #   bottom: (side_dx, bounding_size)
+        #   left:   (0, side_dx)
+        (0...(height - bounding_size)).sum do |top|
+          # shift corner positions to the bounding box's leftmost column
+          square_starts =
+            (row_masks[top] >> side_dy) &
+            (row_masks[top + side_dy] >> bounding_size) &
+            row_masks[top + side_dx] &
+            (row_masks[top + bounding_size] >> side_dx)
 
-          matches.to_s(2).count("1")
+          square_starts.to_s(2).count("1")
         end
       end
     end
