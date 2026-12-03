@@ -4,26 +4,7 @@ module Day3
   module_function
 
   def part1(input)
-    grid = parse_input(input)
-    height = grid.length
-    width = grid.first&.length || 0
-
-    grid.each_with_index.sum do |row, top|
-      row.each_char.with_index.sum do |cell, left|
-        next 0 unless cell == "#"
-
-        max_side_length = [width - left - 1, height - top - 1].min
-
-        (1..max_side_length).count do |side_length|
-          bottom = top + side_length
-          right = left + side_length
-
-          row[right] == "#" &&
-            grid[bottom][left] == "#" &&
-            grid[bottom][right] == "#"
-        end
-      end
-    end
+    count_squares(input)
   end
 
   def part2(input)
@@ -47,6 +28,35 @@ module Day3
     end
 
     diagonals / 2
+  end
+
+  def count_squares(input)
+    grid = parse_input(input)
+    height = grid.length
+    width = grid.first&.length || 0
+
+    # bit x represents column x
+    rows = grid.map { |row| row.reverse.tr(".#", "01").to_i(2) }
+
+    (1...[width, height].min).sum do |span|
+      offsets = [0]
+
+      offsets.sum do |b|
+        # a side moves (a, b); its perpendicular moves (-b, a)
+        a = span - b
+
+        (0...height - span).sum do |y|
+          # shift all four corners to the square's leftmost column
+          matches =
+            (rows[y] >> b) &
+            (rows[y + b] >> span) &
+            rows[y + a] &
+            (rows[y + span] >> a)
+
+          matches.to_s(2).count("1")
+        end
+      end
+    end
   end
 
   def parse_input(input)
