@@ -60,6 +60,8 @@ class SolutionRunner
       puts "\n--- Answers ---"
       puts answers
     end
+    puts ""
+
   end
 
   private
