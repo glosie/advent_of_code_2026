@@ -27,5 +27,5 @@ end
 
 if __FILE__ == $0
   require_relative "../solution_runner"
-  SolutionRunner.run(Day2, part1: 16, part2: nil)
+  SolutionRunner.run(Day2, part1: 11, part2: 33)
 end
