@@ -19,12 +19,15 @@ dir = File.join(ROOT, "day#{day}")
 solution = File.join(dir, "solution.rb")
 input = File.join(dir, "input.txt")
 
+FileUtils.mkdir_p(dir)
+%w[part_1_sample_input.txt part_2_sample_input.txt input.txt].each do |name|
+  path = File.join(dir, name)
+  FileUtils.touch(path) unless File.exist?(path)
+end
+
 if File.exist?(solution)
   puts "day#{day}/solution.rb already exists"
 else
-  FileUtils.mkdir_p(dir)
-  FileUtils.touch([File.join(dir, "sample_input.txt"), input])
-
   File.write(solution, <<~RUBY)
     module Day#{day}
       module_function
