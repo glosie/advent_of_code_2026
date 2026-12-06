@@ -30,7 +30,7 @@ if File.exist?(solution)
 else
   File.write(solution, <<~RUBY)
     module Day#{day}
-      module_function
+      extend self
 
       def part1(input)
       end
