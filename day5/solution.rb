@@ -1,5 +1,3 @@
-require "set"
-
 module Day5
   module_function
 
